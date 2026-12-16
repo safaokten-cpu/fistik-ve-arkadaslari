@@ -88,14 +88,42 @@ export const Sahne: React.FC = () => {
               opacity: 0.55 + 0.45 * Math.sin(t * 3 + i * 1.7),
             }} />
           ))}
-          {arada(f, 810, 865) && (
-            <div style={{
-              position: "absolute", left: 900 + (f - 810) * 17, top: 60 + (f - 810) * 3.5,
-              width: 260, height: 10, borderRadius: 5, transform: "rotate(12deg)",
-              background: "linear-gradient(90deg, rgba(255,240,150,0), #fff6b0)",
-              boxShadow: "0 0 24px #ffe978",
-            }} />
-          )}
+          {arada(f, 810, 865) && (() => {
+            const p = (f - 810) / 55;
+            const x = 780 + p * 950;
+            const y = 55 + p * 225;
+            const fade = p < 0.12 ? p / 0.12 : p > 0.84 ? (1 - p) / 0.16 : 1;
+            const tw = (i: number) => 0.35 + 0.65 * Math.abs(Math.sin((f + i * 17) * 0.35));
+            return (
+              <svg width={470} height={168} viewBox="0 0 470 168"
+                style={{ position: "absolute", left: x, top: y, opacity: fade, overflow: "visible", transform: "rotate(14deg)" }}>
+                <defs>
+                  <linearGradient id="gokIz" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#ffd76a" stopOpacity="0" />
+                    <stop offset="0.45" stopColor="#ffe58a" stopOpacity="0.4" />
+                    <stop offset="0.8" stopColor="#fff3b8" stopOpacity="0.85" />
+                    <stop offset="1" stopColor="#ffffff" stopOpacity="0.95" />
+                  </linearGradient>
+                  <radialGradient id="gokBas" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+                    <stop offset="0.4" stopColor="#fff6c4" stopOpacity="0.7" />
+                    <stop offset="1" stopColor="#ffe978" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <path d="M6 88 C 130 80, 260 74, 396 70 L 396 86 C 260 88, 130 94, 6 98 Z"
+                  fill="url(#gokIz)" opacity={0.5} style={{ filter: "blur(7px)" }} />
+                <path d="M16 88 C 140 82, 268 77, 398 74 L 398 84 C 268 85, 140 90, 16 94 Z"
+                  fill="url(#gokIz)" />
+                <circle cx="414" cy="79" r="48" fill="url(#gokBas)" />
+                <ellipse cx="414" cy="79" rx="13" ry="9" fill="#fffef2" transform="rotate(14 414 79)" />
+                {[[130, 72, 8], [245, 98, 5], [330, 66, 6]].map(([sx, sy, sr], i) => (
+                  <path key={i} opacity={tw(i)}
+                    d={`M${sx} ${sy - sr} L${sx + sr * 0.3} ${sy - sr * 0.3} L${sx + sr} ${sy} L${sx + sr * 0.3} ${sy + sr * 0.3} L${sx} ${sy + sr} L${sx - sr * 0.3} ${sy + sr * 0.3} L${sx - sr} ${sy} L${sx - sr * 0.3} ${sy - sr * 0.3} Z`}
+                    fill="#fff9d8" />
+                ))}
+              </svg>
+            );
+          })()}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

@@ -4,6 +4,8 @@ out/stills/
 out/**/*_stem_*.wav
 audio/_cache/
 audio/__pycache__/
+audio/p2/_cache/
+audio/p2/__pycache__/
 tools/__pycache__/
 .remotion/
 .cache/
