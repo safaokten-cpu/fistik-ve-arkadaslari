@@ -25,8 +25,8 @@ const KONUSAN = ["pofuduk", "ugur", "fistik", "tosbik"];
 const arada = (f: number, a: number, b: number) => f >= a && f < b;
 const ANLAR: Record<string, number[]> = { fistik: [40, 118], pofuduk: [70, 130], tosbik: [55, 125], ugur: [30, 105] };
 
-// Çalı: ışığın düştüğü yer (görünen alan 270..2190)
-const CALI = { x: 1760, y: 545, r: 150 };
+// Çalı: ışığın düştüğü yer (görünen alan 270..2190; sol kenardaki gerçek çalılık)
+const CALI = { x: 345, y: 595, r: 135 };
 
 const resim = (ad: string, f: number) => {
   const bolum = Math.min(5, Math.floor(f / 150));
@@ -44,9 +44,9 @@ const ATES = [[420, 640], [760, 520], [1180, 990], [1560, 700], [1900, 560], [20
 const isikYolu = (f: number) => {
   const p = Math.min(1, Math.max(0, (f - 8) / 32));
   const e = 1 - (1 - p) ** 3;
-  const x0 = 1560, y0 = 60;
+  const x0 = 1180, y0 = 50;
   const x = x0 + (CALI.x - x0) * e;
-  const y = y0 + (CALI.y - 40 - y0) * e;
+  const y = y0 + (CALI.y - 30 - y0) * e;
   return { x, y, p, e };
 };
 
