@@ -1,0 +1,108 @@
+name: Render Fıstık P1
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Render mode"
+        type: choice
+        required: true
+        default: full
+        options:
+          - test
+          - full
+
+concurrency:
+  group: render-p1-${{ github.ref }}-${{ github.event.inputs.mode || 'full' }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render (${{ github.event.inputs.mode || 'full' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      REMOTION_GL: swangle
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Enable Yarn (corepack)
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+          yarn --version
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Stage voice mixes into public/
+        run: |
+          mkdir -p public/audio out/fistik out/stills
+          cp out/audio/p1v*_mix.wav public/audio/
+          ls -la public/audio/
+
+      - name: Ensure Remotion browser
+        run: yarn remotion browser ensure
+
+      - name: Test mode — single still (V1 frame 0)
+        if: ${{ (github.event.inputs.mode || 'full') == 'test' }}
+        run: |
+          set -euo pipefail
+          yarn remotion still src/index.ts FistikP1V1 out/stills/p1v1_0.jpg \
+            --frame=0 \
+            --gl=swangle \
+            --chromium-flags='{"enable-unsafe-swiftshader":true}' \
+            --scale=0.5 \
+            --timeout=180000 \
+            --log=verbose
+          ls -la out/stills/
+
+      - name: Full mode — render 6 videos
+        if: ${{ (github.event.inputs.mode || 'full') == 'full' }}
+        run: |
+          set -euo pipefail
+          for v in 1 2 3 4 5 6; do
+            echo "::group::Render FistikP1V${v}"
+            yarn remotion render src/index.ts "FistikP1V${v}" "out/fistik/p1v${v}.mp4" \
+              --gl=swangle \
+              --chromium-flags='{"enable-unsafe-swiftshader":true}' \
+              --concurrency=2 \
+              --timeout=180000 \
+              --crf=18 \
+              --codec=h264 \
+              --audio-codec=aac \
+              --audio-bitrate=192k \
+              --enforce-audio-track \
+              --pixel-format=yuv420p \
+              --color-space=bt709
+            echo "::endgroup::"
+          done
+          ls -la out/fistik/
+
+      - name: Upload test still
+        if: ${{ (github.event.inputs.mode || 'full') == 'test' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fistik-p1-test-still
+          path: out/stills/*.jpg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload MP4 artifacts
+        if: ${{ (github.event.inputs.mode || 'full') == 'full' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fistik-p1-videos
+          path: out/fistik/*.mp4
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,12 @@
+node_modules/
+out/fistik/
+out/stills/
+out/**/*_stem_*.wav
+audio/_cache/
+audio/__pycache__/
+tools/__pycache__/
+.remotion/
+.cache/
+*.log
+.DS_Store
+public/audio/*.wav

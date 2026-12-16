@@ -1,0 +1,31 @@
+{
+  "name": "fistik-ve-arkadaslari",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fıstık ve Arkadaşları – 1. Bölüm: Kayıp Yıldız (frame-by-frame cartoon shorts)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "stills": "node scripts/fistik-stills.mjs",
+    "render": "remotion render src/index.ts",
+    "render:all": "node scripts/render-all.mjs",
+    "stage:audio": "mkdir -p public/audio && cp out/audio/p1v*_mix.wav public/audio/"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "@types/three": "^0.187.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.549",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@react-three/fiber": "9.2.0",
+    "@react-three/postprocessing": "3.2.2",
+    "@types/react": "^19.0.0",
+    "postprocessing": "6.39.6",
+    "typescript": "5.6.3"
+  }
+}
