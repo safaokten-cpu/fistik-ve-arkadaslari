@@ -10,7 +10,7 @@ const H = 1080;
 export const Root: React.FC = () => {
   return (
     <>
-      <Composition id="Sahne" component={Sahne} durationInFrames={150} fps={FPS} width={W} height={H} />
+      <Composition id="Sahne" component={Sahne} durationInFrames={900} fps={FPS} width={W} height={H} />
       {[1, 2, 3, 4, 5, 6].map((v) => (
         <Composition
           key={v}
