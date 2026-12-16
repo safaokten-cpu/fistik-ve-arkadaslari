@@ -21,10 +21,14 @@ import { V_FRAMES, dofAt, videoDef } from "./story";
 export const VIDEO_FRAMES = V_FRAMES;
 export type FistikProps = { vid: number };
 
-/** A/B switches for test stills only (Remotion inputProps `{ post: { ink: false, ... } }`); everything is on by default. */
-type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
+/** A/B switches for test stills only (Remotion inputProps `{ post: { ink: false, ... } }`); everything is on by default.
+ *  `off: true` skips EffectComposer entirely (raw scene); `ms` overrides EffectComposer multisampling. */
+type PostToggles = {
+  ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean;
+  off: boolean; ms: number;
+};
 const toggles = (): PostToggles => ({
-  ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false,
+  ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false, off: false, ms: 4,
   ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}),
 });
 
@@ -42,6 +46,20 @@ const makeBloom = () => {
 };
 
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
+
+/** Hold the still/video until the first R3F advance after mount has run (EffectComposer builds in useEffect). */
+const FirstFrameHold: React.FC = () => {
+  const { advance } = useThree();
+  const [handle] = useState(() => delayRender("fistik first frame"));
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      advance(performance.now());
+      continueRender(handle);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [advance, handle]);
+  return null;
+};
 
 const useKit = () => {
   const [kit, setKit] = useState<Kit | null>(null);
@@ -66,15 +84,17 @@ const Inner: React.FC<{ vid: number; kit: Kit }> = ({ vid, kit }) => {
   }), [camera, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
   const post = useMemo(() => (
-    <EffectComposer multisampling={4}>
-      {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
-      {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : null}
-      {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : null}
-      {on.bloom ? <primitive object={fx.bloom} dispose={null} /> : null}
-      <primitive object={fx.tone} dispose={null} />
-      {on.grade ? <primitive object={fx.grade} dispose={null} /> : null}
-      {on.grain ? <primitive object={fx.grain} dispose={null} /> : null}
-    </EffectComposer>
+    on.off ? null : (
+      <EffectComposer multisampling={on.ms}>
+        {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
+        {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : null}
+        {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : null}
+        {on.bloom ? <primitive object={fx.bloom} dispose={null} /> : null}
+        <primitive object={fx.tone} dispose={null} />
+        {on.grade ? <primitive object={fx.grade} dispose={null} /> : null}
+        {on.grain ? <primitive object={fx.grain} dispose={null} /> : null}
+      </EffectComposer>
+    )
   ), [fx, on]);
   const cam = camera as THREE.PerspectiveCamera;
   target.copy(world.update(vid, f, cam, scene));
@@ -104,10 +124,15 @@ const ShotView: React.FC<{ vid: number; kit: Kit }> = ({ vid, kit }) => (
       height={1080}
       {...(dprOverride() ? { dpr: dprOverride() } : {})}
       shadows
-      gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+      gl={{
+        antialias: false, stencil: false, alpha: false, depth: true,
+        powerPreference: "high-performance", toneMappingExposure: 1.0,
+      }}
+      onCreated={({ gl }) => { gl.setClearColor("#0d1430", 1); }}
       camera={{ fov: 42, near: 0.2, far: 1500 }}
     >
       <Inner vid={vid} kit={kit} />
+      <FirstFrameHold />
     </ThreeCanvas>
   </AbsoluteFill>
 );

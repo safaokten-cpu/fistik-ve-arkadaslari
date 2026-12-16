@@ -54,17 +54,29 @@ jobs:
       - name: Ensure Remotion browser
         run: yarn remotion browser ensure
 
-      - name: Test mode — single still (V1 frame 0)
+      - name: Test mode — diagnostic stills (V1 frame 0)
         if: ${{ (github.event.inputs.mode || 'full') == 'test' }}
         run: |
           set -euo pipefail
-          yarn remotion still src/index.ts FistikP1V1 out/stills/p1v1_0.jpg \
-            --frame=0 \
-            --gl=swangle \
-            --chromium-flags='{"enable-unsafe-swiftshader":true}' \
-            --scale=0.5 \
-            --timeout=180000 \
+          COMMON=(
+            --frame=0
+            --gl=swangle
+            --chromium-flags='{"enable-unsafe-swiftshader":true}'
+            --enable-multiprocess-on-linux=false
+            --scale=0.5
+            --timeout=180000
             --log=verbose
+            --overwrite
+          )
+          # A: raw scene, no EffectComposer
+          yarn remotion still src/index.ts FistikP1V1 out/stills/diag_post_off.jpg \
+            --props='{"post":{"off":true}}' "${COMMON[@]}"
+          # B: full post, MSAA 0 (rule out SwiftShader MSAA)
+          yarn remotion still src/index.ts FistikP1V1 out/stills/diag_ms0.jpg \
+            --props='{"post":{"ms":0}}' "${COMMON[@]}"
+          # C: default look (MSAA 4)
+          yarn remotion still src/index.ts FistikP1V1 out/stills/p1v1_0.jpg \
+            "${COMMON[@]}"
           ls -la out/stills/
 
       - name: Full mode — render 6 videos
@@ -76,6 +88,7 @@ jobs:
             yarn remotion render src/index.ts "FistikP1V${v}" "out/fistik/p1v${v}.mp4" \
               --gl=swangle \
               --chromium-flags='{"enable-unsafe-swiftshader":true}' \
+              --enable-multiprocess-on-linux=false \
               --concurrency=2 \
               --timeout=180000 \
               --crf=18 \
