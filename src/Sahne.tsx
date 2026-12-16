@@ -41,7 +41,7 @@ const ATES = [[420, 640], [760, 520], [1180, 990], [1560, 700], [1900, 560], [20
 export const Sahne: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / 30;
-  const yaklas = interpolate(f % 150, [0, 149], [1, 1.04]);
+  const yaklas = interpolate(f, [0, 899], [1, 1.07]);
   const ucX = Math.sin(t * 1.3) * 35;
   const ucY = Math.sin(t * 3.1) * 16;
 
