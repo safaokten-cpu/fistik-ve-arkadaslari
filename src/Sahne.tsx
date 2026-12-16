@@ -10,6 +10,17 @@ const DOSTLAR: K[] = [
   { dosya: "sahne_pofuduk.png", x: 878, y: 468, w: 628, h: 462, faz: 4.0 },
   { dosya: "sahne_fistik.png", x: 385, y: 465, w: 585, h: 495, faz: 0 },
 ];
+// Göz kırpma kareleri (30 kare = 1 saniye). Her karakter farklı zamanda kırpar.
+const kirpiyor = (f: number, anlar: number[]) => anlar.some((a) => f >= a && f < a + 5);
+const ANLAR: Record<string, number[]> = {
+  "sahne_fistik.png": [28, 100],
+  "sahne_pofuduk.png": [55, 62],
+  "sahne_tosbik.png": [80, 135],
+  "sahne_ugur.png": [42, 118],
+};
+const goz = (f: number, dosya: string) =>
+  kirpiyor(f, ANLAR[dosya]) ? dosya.replace(".png", "_kapali.png") : dosya;
+
 const ATES = [[420, 640], [760, 520], [1180, 990], [1560, 700], [1900, 560], [2080, 880], [620, 930], [1430, 560]];
 
 export const Sahne: React.FC = () => {
@@ -33,7 +44,7 @@ export const Sahne: React.FC = () => {
                   position: "absolute", left: k.x + k.w * 0.1, top: k.y + k.h - 45, width: k.w * 0.8, height: 70,
                   background: "radial-gradient(closest-side, rgba(5,20,10,0.55), rgba(5,20,10,0))",
                 }} />
-                <Img src={staticFile(k.dosya)} style={{
+                <Img src={staticFile(goz(f, k.dosya))} style={{
                   position: "absolute", left: k.x, top: k.y, width: k.w, height: k.h,
                   transformOrigin: "50% 100%",
                   transform: `scale(${1 - nefes * 0.006}, ${1 + nefes * 0.012})`,
@@ -42,7 +53,7 @@ export const Sahne: React.FC = () => {
             );
           })}
 
-          <Img src={staticFile("sahne_ugur.png")} style={{
+          <Img src={staticFile(goz(f, "sahne_ugur.png"))} style={{
             position: "absolute", left: 1283 + ucX, top: 280 + ucY, width: 305, height: 222,
             transform: `rotate(${Math.sin(t * 2) * 4}deg)`,
           }} />
