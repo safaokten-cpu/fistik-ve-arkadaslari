@@ -54,7 +54,7 @@ export const Sahne: React.FC = () => {
           })}
 
           <Img src={staticFile(goz(f, "sahne_ugur.png"))} style={{
-            position: "absolute", left: 1283 + ucX, top: 280 + ucY, width: 305, height: 222,
+            position: "absolute", left: 1283 + ucX, top: 278 + ucY, width: 276, height: 247,
             transform: `rotate(${Math.sin(t * 2) * 4}deg)`,
           }} />
 
